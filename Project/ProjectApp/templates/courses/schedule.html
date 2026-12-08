@@ -1,0 +1,28 @@
+{% extends 'courses/base.html' %}
+{% block title %}Schedule · {{ course.course_number }}{% endblock %}
+{% block content %}
+<div class="heading"><div><h1>{{ course.course_number }}</h1><p>{{ course.course_name }}</p></div>
+{% if can_assign %}<a class="button secondary" href="{% url 'courses:assignments' course.pk %}">Assign staff</a>{% endif %}</div>
+{% if form.errors %}<ul class="errorlist" role="alert">{% for errors in form.errors.values %}{% for error in errors %}<li>{{ error }}</li>{% endfor %}{% endfor %}</ul>{% endif %}
+<section class="card"><h2>Filter</h2>
+<form method="get">
+<div class="field"><label for="id_staff">Staff</label>{{ form.staff }}</div>
+<div class="field"><label for="id_from_date">From</label><input type="date" name="from_date" id="id_from_date" value="{{ form.from_date.value|default_if_none:'' }}"></div>
+<div class="field"><label for="id_to_date">To</label><input type="date" name="to_date" id="id_to_date" value="{{ form.to_date.value|default_if_none:'' }}"></div>
+<button>Apply filter</button> <a class="button secondary" href="{% url 'courses:schedule' course.pk %}">Clear</a></form></section>
+<section class="card"><h2>Staff</h2>
+<ul>{% for assignment in assignments %}<li>{{ assignment.get_role_display }}: {% firstof assignment.user.get_full_name assignment.user.get_username %}</li>
+{% empty %}<li>No staff assigned yet.</li>{% endfor %}</ul></section>
+<section class="card"><h2>Office hours</h2>
+<table><thead><tr><th scope="col">Staff</th><th scope="col">Date</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">Location</th><th scope="col">Status</th></tr></thead><tbody>
+{% for hour in office_hours %}<tr><td>{% firstof hour.assignment.user.get_full_name hour.assignment.user.get_username %}</td><td>{{ hour.date|date:'Y-m-d' }}</td><td>{{ hour.start_time|time:'H:i' }}</td><td>{{ hour.end_time|time:'H:i' }}</td><td>{{ hour.location }}</td><td>{{ hour.get_status_display }}</td></tr>
+{% empty %}<tr><td colspan="6">No office hours scheduled.</td></tr>{% endfor %}
+</tbody></table></section>
+{% if availability is not None %}
+<section class="card"><h2>Staff availability</h2>
+<table><thead><tr><th scope="col">Staff</th><th scope="col">Date</th><th scope="col">Start</th><th scope="col">End</th><th scope="col">Location</th></tr></thead><tbody>
+{% for entry in availability %}<tr><td>{% firstof entry.assignment.user.get_full_name entry.assignment.user.get_username %}</td><td>{{ entry.date|date:'Y-m-d' }}</td><td>{{ entry.start_time|time:'H:i' }}</td><td>{{ entry.end_time|time:'H:i' }}</td><td>{{ entry.location }}</td></tr>
+{% empty %}<tr><td colspan="5">No availability entered.</td></tr>{% endfor %}
+</tbody></table></section>
+{% endif %}
+{% endblock %}
