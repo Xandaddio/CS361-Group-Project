@@ -12,7 +12,6 @@ from django.views.decorators.http import require_http_methods, require_POST
 from ProjectApp.services import MSG_NO_ENROLLMENTS, student_courses
 
 from .forms import EditStaffAccountForm, EmailLoginForm, PreferredNameForm
-from .models import User
 from .services import (
     MSG_PASSWORD_CHANGED,
     MSG_PREFERRED_NAME_REMOVED,
@@ -158,6 +157,20 @@ def delete_account(request, user_id):
         pk=user_id
     )
 
+    # Never deactivate another superuser or the acting account itself.
+    if target_user.is_superuser:
+        messages.error(
+            request,
+            "Superuser accounts cannot be deactivated.",
+        )
+        return redirect("admin_dashboard")
+    if target_user.pk == request.user.pk:
+        messages.error(
+            request,
+            "You cannot deactivate your own account.",
+        )
+        return redirect("admin_dashboard")
+
     if request.method == "GET":
         return render(
             request,
@@ -176,6 +189,10 @@ def delete_account(request, user_id):
         )
         return redirect("admin_dashboard")
 
+    messages.error(
+        request,
+        "Deletion was not confirmed. The account was not changed.",
+    )
     return redirect("admin_dashboard")
 
 

@@ -111,6 +111,67 @@ class CancelAccountDeletionTests(DeleteAccountBaseTest):
         self.assertTrue(self.target_user.has_usable_password())
 
 
+class ProtectedAccountDeletionTests(DeleteAccountBaseTest):
+
+    def test_superuser_account_cannot_be_deactivated(self):
+        other_superuser = User.objects.create_superuser(
+            username="other_admin",
+            email="other_admin@example.com",
+            password=PASSWORD,
+        )
+        url = reverse("delete_account", args=[other_superuser.pk])
+
+        response = self.client.post(url, {"confirm_delete": "yes"})
+
+        other_superuser.refresh_from_db()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(
+            response,
+            reverse("admin_dashboard"),
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(other_superuser.is_active)
+        self.assertTrue(other_superuser.has_usable_password())
+        self.assertIn(
+            "Superuser accounts cannot be deactivated.",
+            [str(message) for message in response.wsgi_request._messages],
+        )
+
+    def test_confirmation_page_is_not_shown_for_superuser_account(self):
+        other_superuser = User.objects.create_superuser(
+            username="other_admin",
+            email="other_admin@example.com",
+            password=PASSWORD,
+        )
+        url = reverse("delete_account", args=[other_superuser.pk])
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTemplateNotUsed(response, "staff/delete_account_confirm.html")
+
+    def test_admin_cannot_deactivate_own_account(self):
+        url = reverse("delete_account", args=[self.admin.pk])
+
+        response = self.client.post(url, {"confirm_delete": "yes"})
+
+        self.admin.refresh_from_db()
+
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(
+            response,
+            reverse("admin_dashboard"),
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(self.admin.is_active)
+        self.assertTrue(self.admin.has_usable_password())
+        self.assertIn(
+            "You cannot deactivate your own account.",
+            [str(message) for message in response.wsgi_request._messages],
+        )
+
+
 class UnauthorizedAccountDeletionTests(DeleteAccountBaseTest):
 
     def test_anonymous_user_cannot_delete_account(self):
@@ -187,11 +248,16 @@ class InvalidAccountDeletionTests(DeleteAccountBaseTest):
         self.assertTrue(self.target_user.is_active)
 
     def test_unconfirmed_post_does_not_delete_account(self):
-        self.client.post(self.url, {})
+        response = self.client.post(self.url, {})
 
         self.target_user.refresh_from_db()
 
         self.assertTrue(self.target_user.is_active)
+        self.assertTrue(self.target_user.has_usable_password())
+        self.assertIn(
+            "Deletion was not confirmed. The account was not changed.",
+            [str(message) for message in response.wsgi_request._messages],
+        )
 
     def test_nonexistent_account_returns_404(self):
         url = reverse(
