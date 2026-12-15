@@ -1,6 +1,9 @@
 # Office Hours Scheduling
 
-## Run locally
+A Django web app for managing courses, office-hour sections, and staff
+accounts for a university course-planning workflow.
+
+## Setup and startup
 
 Use Python 3.12 or newer. From the repository root:
 
@@ -17,6 +20,9 @@ python manage.py runserver
 
 Open `http://127.0.0.1:8000/login/` and sign in with an administrator account.
 Choose **Manage courses** on the admin dashboard to open the course list.
+
+Run `python manage.py migrate` any time you pull new changes to upgrade an
+existing database.
 
 ## Accounts and roles
 
@@ -84,3 +90,12 @@ python manage.py test accounts.tests
 
 The tests cover course and section creation, input validation, staff roles,
 permissions, CSRF, cancellation, transaction rollback, and cascading deletion.
+
+---
+
+**Optional helper:** `start.py` (repository root) is a convenience script that
+asks whether you want to create a new admin account — an account that is both a
+Django superuser and has the project's `admin` role — then applies migrations
+and starts the development server. It is not the main way to start the project;
+the manual steps above are. To use it, activate the virtual environment and run
+`python start.py` from the repository root.

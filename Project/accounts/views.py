@@ -25,6 +25,8 @@ from .services import (
     user_has_role,
 )
 
+User = get_user_model()
+
 
 def login_view(request):
     """Handle login rendering, validation, authentication, and role routing."""
