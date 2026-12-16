@@ -4,7 +4,8 @@
 This is NOT the main way to start the project (see README.md for the standard
 setup). It asks whether you want to create a new admin account (an account
 that is both a Django superuser and has the project's "admin" role), then
-applies any pending migrations and starts the Django development server.
+applies any pending migrations, optionally runs the full test suite, and starts
+the Django development server.
 
 Usage:
     python start.py
@@ -71,6 +72,16 @@ def create_admin_account():
     )
 
 
+def run_tests():
+    """Run all discovered Django tests and stop startup if any tests fail."""
+    print("Running all Django tests...")
+    try:
+        run_manage("test")
+    except subprocess.CalledProcessError:
+        print("Tests failed. The development server will not be started.")
+        sys.exit(1)
+
+
 def main():
     if not os.path.isdir(PROJECT_DIR):
         print(f"Could not find the Project directory at {PROJECT_DIR}")
@@ -94,6 +105,10 @@ def main():
 
     print("Applying database migrations...")
     run_manage("migrate")
+
+    answer = input("Run all tests before starting the server? [y/N]: ").strip().lower()
+    if answer in ("y", "yes"):
+        run_tests()
 
     print("Starting development server on http://127.0.0.1:8000/ ...")
     try:

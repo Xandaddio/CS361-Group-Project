@@ -84,18 +84,20 @@ From `Project/`:
 ```sh
 python manage.py check
 python manage.py makemigrations ProjectApp --check --dry-run
-python manage.py test ProjectApp.tests.acceptance ProjectApp.tests.unit
+python manage.py test ProjectApp.tests.integration ProjectApp.tests.acceptance ProjectApp.tests.unit
 python manage.py test accounts.tests
 ```
 
-The tests cover course and section creation, input validation, staff roles,
-permissions, CSRF, cancellation, transaction rollback, and cascading deletion.
+The tests cover student login and course visibility, course and section
+creation, input validation, staff roles, permissions, CSRF, cancellation,
+transaction rollback, and cascading deletion.
 
 ---
 
-**Optional helper:** `start.py` (repository root) is a convenience script that
-asks whether you want to create a new admin account — an account that is both a
-Django superuser and has the project's `admin` role — then applies migrations
-and starts the development server. It is not the main way to start the project;
-the manual steps above are. To use it, activate the virtual environment and run
+**Optional helper:** `start.py` (repository root) asks whether you want to
+create a new admin account — an account that is both a Django superuser and has
+the project's `admin` role — then applies migrations. It can also run the full
+Django test suite before starting the development server; if tests fail, the
+server will not start. It is not the main way to start the project; the manual
+steps above are. To use it, activate the virtual environment and run
 `python start.py` from the repository root.
