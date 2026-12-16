@@ -157,17 +157,17 @@ def delete_account(request, user_id):
         pk=user_id
     )
 
-    # Never deactivate another superuser or the acting account itself.
-    if target_user.is_superuser:
-        messages.error(
-            request,
-            "Superuser accounts cannot be deactivated.",
-        )
-        return redirect("admin_dashboard")
+    # Never deactivate the acting account or another superuser.
     if target_user.pk == request.user.pk:
         messages.error(
             request,
             "You cannot deactivate your own account.",
+        )
+        return redirect("admin_dashboard")
+    if target_user.is_superuser:
+        messages.error(
+            request,
+            "Superuser accounts cannot be deactivated.",
         )
         return redirect("admin_dashboard")
 
