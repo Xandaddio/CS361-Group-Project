@@ -1,0 +1,37 @@
+{% extends 'courses/base.html' %}
+{% block title %}Assign staff · {{ course.code }}{% endblock %}
+{% block content %}
+<p class="back-link"><a href="{% url 'courses:detail' course.pk %}">Back to {{ course.code }}</a></p>
+<div class="heading page-intro"><div><p class="eyebrow">{{ course.code }}</p><h1>Assign staff to sections</h1><p class="muted">{{ course.course_name }}</p></div></div>
+{% if errors %}<ul class="errorlist" role="alert">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+<section class="card">
+  <h2>Sections</h2>
+  {% if sections %}
+  <div class="table-frame"><table>
+    <thead><tr><th scope="col">Section</th><th scope="col">Type</th><th scope="col">Meeting time</th><th scope="col">Assigned staff</th><th scope="col">Change</th></tr></thead>
+    <tbody>
+    {% for section in sections %}
+      <tr>
+        <td>{{ section.section_number }}</td>
+        <td>{{ section.get_section_type_display }}</td>
+        <td>{{ section.start_time|time:'g:i A' }} to {{ section.end_time|time:'g:i A' }}</td>
+        <td>{% if section.staff %}{% firstof section.staff.get_full_name section.staff.get_username %}{% else %}Unassigned{% endif %}</td>
+        <td>
+          <form method="post">{% csrf_token %}
+            <input type="hidden" name="section" value="{{ section.pk }}">
+            <select name="user" id="staff-{{ section.pk }}" aria-label="Staff for section {{ section.section_number }}">
+              {% for value, label in staff_choices %}<option value="{{ value }}"{% if value == section.staff_id %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button name="action" value="assign">Assign</button>
+            {% if section.staff %}<button name="action" value="unassign" class="secondary">Unassign</button>{% endif %}
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <p class="muted">No sections have been added yet. <a href="{% url 'courses:add_section' course.pk %}">Add a section</a> first.</p>
+  {% endif %}
+</section>
+{% endblock %}
