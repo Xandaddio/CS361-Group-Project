@@ -94,9 +94,10 @@ transaction rollback, and cascading deletion.
 
 ---
 
-**Optional helper:** `start.py` (repository root) asks whether you want to
-create a new admin account — an account that is both a Django superuser and has
-the project's `admin` role — then applies migrations. It can also run the full
+**Optional helper:** `start.py` (repository root) applies migrations, then asks
+whether you want to create a new admin account — an account that is both a
+Django superuser and has the project's `admin` role. It validates the password
+using the project's configured password validators. It can also run the full
 Django test suite before starting the development server; if tests fail, the
 server will not start. It is not the main way to start the project; the manual
 steps above are. To use it, activate the virtual environment and run
